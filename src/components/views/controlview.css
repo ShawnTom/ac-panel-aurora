@@ -1,0 +1,358 @@
+/* ============================================================
+   主控/房间视图
+   ============================================================ */
+
+.control-view {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 20px;
+  z-index: 1;
+}
+
+.control-view__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 36px;
+}
+
+.control-view__title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 房间名 + 时间同行：时间置于名称右侧，基线对齐 */
+.control-view__title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.control-view__time {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.control-view__name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.control-view__status {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--ink-2);
+}
+
+/* —— 中央舞台：环 ↔ 关机时钟 交叉淡入 —— */
+.control-view__stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-view__dial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.94) translateY(8px);
+  filter: blur(6px);
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.55s var(--ease-out-expo),
+    filter 0.5s ease;
+  pointer-events: none;
+}
+
+.control-view__dial--visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: blur(0);
+  pointer-events: auto;
+}
+
+.control-view__idle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.control-view__idle--visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.control-view__idle-time {
+  font-size: 60px;
+  font-weight: 200;
+  letter-spacing: 3px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* —— 温度读数 —— */
+.control-view__temp {
+  font-size: 72px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+
+.control-view__temp small {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink-2);
+  margin-left: 6px;
+  letter-spacing: 1px;
+}
+
+.control-view__temp-mode {
+  color: var(--a1);
+}
+
+/* —— 风量读数 —— */
+.control-view__fan-icon {
+  color: var(--a1);
+  display: flex;
+}
+
+.control-view__fan-readout {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.control-view__fan-readout small {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin-left: 6px;
+  letter-spacing: 2px;
+}
+
+/* 自动模式读数：AUTO 字样 + 操作提示 */
+.control-view__fan-auto {
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 6px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.control-view__fan-auto-hint {
+  letter-spacing: 1.5px;
+  text-transform: none;
+  color: var(--ink-2);
+}
+
+/* —— 自动/手动切换：悬浮于圆环底部缺口区（270° 环的 90° 缺口朝下），
+      不占布局高度，通风/制冷模式下舞台尺寸完全一致 —— */
+.control-view__fan-toggle {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--bg-raise);
+}
+
+.control-view__fan-chip {
+  min-width: 64px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--ink-2);
+  transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease,
+    transform 0.12s var(--ease-spring);
+}
+
+.control-view__fan-chip:active {
+  transform: scale(0.94);
+}
+
+.control-view__fan-chip.is-active {
+  color: var(--on-accent, #0a0f14);
+  background: var(--a1);
+  box-shadow: 0 0 12px var(--glow, transparent);
+}
+
+/* —— 室内状态行 —— */
+.control-view__stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--hair);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--ink-2);
+}
+
+.control-view__stats b {
+  font-weight: 600;
+  color: var(--ink);
+  margin-left: 2px;
+}
+
+.control-view__stats i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* —— 底部：电源 orb + 模式胶囊 —— */
+.control-view__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.power-orb {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  background: var(--glass);
+  transition: color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease,
+    transform 0.15s var(--ease-spring);
+}
+
+.power-orb--on {
+  color: var(--a1);
+  border-color: var(--a1);
+  animation: power-breathe 2.8s ease-in-out infinite;
+}
+
+.power-orb:active {
+  transform: scale(0.9);
+}
+
+@keyframes power-breathe {
+  0%, 100% { box-shadow: 0 0 8px var(--glow, transparent); }
+  50% { box-shadow: 0 0 22px var(--glow, transparent); }
+}
+
+.control-view__mode-capsule {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--glass);
+  transition: opacity 0.4s ease;
+}
+
+.control-view__mode-capsule--off {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* 房间面板只读态：整体压暗，激活项退化为中性描边标签（仅传达"当前模式"，不诱导点击） */
+.control-view__mode-capsule--readonly {
+  opacity: 0.45;
+}
+
+.control-view__mode-capsule--readonly .control-view__mode {
+  cursor: not-allowed;
+}
+
+.control-view__mode-capsule--readonly .control-view__mode.is-active {
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  text-shadow: none;
+}
+
+.control-view__mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--ink-3);
+  transition: color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.control-view__mode:active {
+  transform: scale(0.96);
+}
+
+/* 激活态：净色填充 + 模式色描边与发光文字（填充色走 --active-fill，宣纸主题为净白） */
+.control-view__mode.is-active {
+  color: var(--a1);
+  background: var(--active-fill, var(--glass-strong));
+  box-shadow: inset 0 0 0 1px var(--a1);
+  text-shadow: 0 0 14px var(--glow, transparent);
+}
+
+/* —— Toast —— */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 80px;
+  transform: translateX(-50%) translateY(10px) scale(0.94);
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--hair-strong);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(3px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.32s var(--ease-spring), filter 0.28s ease;
+  z-index: 50;
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  filter: blur(0);
+}

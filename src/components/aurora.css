@@ -1,0 +1,101 @@
+/* ============================================================
+   Aurora 环境光层
+   - 三团色雾用纯色 + 大模糊实现（background-color 可平滑过渡）
+   - 漂移动画只动 transform/opacity，GPU 友好
+   ============================================================ */
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: filter 1s ease, opacity 1s ease;
+}
+
+.aurora--off {
+  filter: saturate(0) brightness(0.6);
+  opacity: 0.5;
+}
+
+.aurora__blob {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  opacity: var(--aurora-opacity, 0.6);
+  transition: background-color 1.2s ease;
+  will-change: transform;
+}
+
+.aurora__blob--1 {
+  width: 300px;
+  height: 300px;
+  top: -90px;
+  left: -70px;
+  background: var(--a1);
+  filter: blur(90px);
+  animation: aurora-drift-1 22s ease-in-out infinite;
+}
+
+.aurora__blob--2 {
+  width: 260px;
+  height: 260px;
+  bottom: -80px;
+  right: -60px;
+  background: var(--a2);
+  filter: blur(100px);
+  animation: aurora-drift-2 26s ease-in-out infinite;
+}
+
+.aurora__blob--3 {
+  width: 190px;
+  height: 190px;
+  top: 38%;
+  left: 30%;
+  background: var(--a1);
+  filter: blur(110px);
+  opacity: calc(var(--aurora-opacity, 0.6) * 0.55);
+  animation: aurora-drift-3 30s ease-in-out infinite;
+}
+
+/* 中心压暗罩：保证面板中央读数/标签在光晕上方仍清晰 */
+.aurora__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    62% 54% at 50% 44%,
+    var(--bg) 0%,
+    transparent 72%
+  );
+  opacity: var(--scrim-opacity, 0.5);
+}
+
+/* 上下压暗罩：保证顶部/底部文字可读性，让光晕退到"环境"层 */
+.aurora__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0%,
+    transparent 26%,
+    transparent 62%,
+    var(--bg) 100%
+  );
+  opacity: var(--veil-opacity, 0.7);
+}
+
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(46px, 30px) scale(1.12); }
+  66% { transform: translate(12px, 64px) scale(0.94); }
+}
+
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40% { transform: translate(-52px, -34px) scale(1.08); }
+  70% { transform: translate(-20px, -58px) scale(0.92); }
+}
+
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-30px, 26px) scale(1.15); }
+}

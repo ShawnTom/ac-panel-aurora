@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora Climate · 产品需求文档</title>
+<style>
+  :root {
+    --bg: #04060c;
+    --bg-raise: #0a0e18;
+    --ink: #f2f5fc;
+    --ink-2: #a3aecb;
+    --ink-3: #667190;
+    --hair: rgba(148, 163, 205, 0.16);
+    --hair-strong: rgba(148, 163, 205, 0.34);
+    --a1: #3ec6ff;
+    --a2: #6a8cff;
+    --heat1: #ff9a56;
+    --heat2: #ff5f6d;
+    --vent1: #3ee6c4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+  }
+  .aurora-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .aurora-bg i {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.28;
+  }
+  .aurora-bg i:nth-child(1) {
+    width: 480px; height: 480px; top: -160px; right: -120px;
+    background: var(--a1); filter: blur(140px);
+  }
+  .aurora-bg i:nth-child(2) {
+    width: 420px; height: 420px; bottom: -140px; left: -120px;
+    background: var(--a2); filter: blur(150px);
+  }
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 72px 48px 96px;
+  }
+
+  /* —— 封面 —— */
+  .cover { margin-bottom: 72px; }
+  .cover .kicker {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--a1);
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 56px;
+    font-weight: 200;
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+  .cover h1 b { font-weight: 600; }
+  .cover .sub {
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 560px;
+  }
+  .cover .meta {
+    margin-top: 28px;
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--ink-3);
+  }
+  .cover .meta b { color: var(--ink-2); font-weight: 600; }
+
+  /* —— 章节 —— */
+  section { margin-bottom: 64px; }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hair-strong);
+    margin-bottom: 28px;
+  }
+  h2 .no {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--a1);
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin: 28px 0 12px;
+    color: var(--ink);
+  }
+  p { color: var(--ink-2); font-size: 14px; margin-bottom: 12px; }
+  strong { color: var(--ink); font-weight: 600; }
+  ul, ol { padding-left: 20px; color: var(--ink-2); font-size: 14px; }
+  li { margin-bottom: 8px; }
+  li::marker { color: var(--a1); }
+
+  .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+
+  /* —— 表格 —— */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 14px 0 20px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--hair-strong);
+  }
+  td {
+    padding: 11px 14px 11px 0;
+    border-bottom: 1px solid var(--hair);
+    color: var(--ink-2);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* —— 色板 —— */
+  .swatches { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 18px; }
+  .swatch {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    padding: 6px 14px 6px 6px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .swatch i {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--hair-strong);
+    display: block;
+  }
+
+  /* —— 架构图 / 状态机 —— */
+  .diagram {
+    background: var(--bg-raise);
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    padding: 24px 28px;
+    font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    margin: 14px 0 20px;
+    overflow-x: auto;
+  }
+
+  /* —— 场景卡 —— */
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .scene {
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    padding: 18px 20px;
+    background: rgba(130, 152, 210, 0.05);
+  }
+  .scene h4 {
+    font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
+    margin-bottom: 8px; color: var(--ink);
+  }
+  .scene h4 span { color: var(--a1); margin-right: 8px; font-weight: 600; }
+  .scene p { font-size: 13px; margin: 0; }
+
+  /* —— 提示框 —— */
+  .callout {
+    border-left: 2px solid var(--a1);
+    background: rgba(62, 198, 255, 0.06);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin: 16px 0;
+  }
+
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hair);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-3);
+  }
+
+  /* —— 打印样式：白底黑字，省墨清晰 —— */
+  @media print {
+    body { background: #fff; color: #1a1a1a; }
+    .aurora-bg { display: none; }
+    .page { padding: 24px 0; max-width: 100%; }
+    .cover h1, h2, h3, td:first-child, strong, .scene h4 { color: #1a1a1a; }
+    p, td, li, .scene p { color: #333; }
+    h2 { border-bottom-color: #999; }
+    .scene, .diagram { background: #f6f6f6; border-color: #ddd; }
+    th { color: #666; }
+    .cover .kicker, h2 .no, .scene h4 span { color: #0a84c6; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"><i></i><i></i></div>
+  <div class="page">
+
+    <!-- ============ 封面 ============ -->
+    <div class="cover">
+      <div class="kicker">Product Requirements Document</div>
+      <h1>Aurora <b>Climate</b><br />智能空调控制面板</h1>
+      <p class="sub">400 × 400 px（90 × 90 mm） 家庭中控触控屏：以"环境光即界面"的设计语言，集中控制全屋空调的温度、风量、模式与电源。</p>
+      <div class="meta">
+        <span>版本 <b>v0.1 概念版</b></span>
+        <span>状态 <b>前端原型（Mock 数据，后端 API 预留）</b></span>
+        <span>读者对象 <b>首次接触本产品的人</b></span>
+      </div>
+    </div>
+
+    <!-- ============ 一、产品概述 ============ -->
+    <section>
+      <h2><span class="no">01</span>产品概述</h2>
+      <p><strong>Aurora Climate</strong> 是一块运行在嵌入式触控屏上的智能空调面板，用于集中控制全屋空调：查看室内环境、调节温度/风量/运行模式、管理各房间电源、切换外观主题与屏幕亮度。</p>
+
+      <h3>核心设计概念：环境光即界面</h3>
+      <p>整个面板的背景是一团<strong>缓慢漂移的极光色雾</strong>，它本身就是状态语言——用户余光一扫就知道空调在干什么，无需阅读任何文字：</p>
+      <div class="swatches">
+        <span class="swatch"><i style="background:linear-gradient(135deg,#3ec6ff,#6a8cff)"></i>制冷 · 冰蓝</span>
+        <span class="swatch"><i style="background:linear-gradient(135deg,#ff9a56,#ff5f6d)"></i>制热 · 琥珀</span>
+        <span class="swatch"><i style="background:linear-gradient(135deg,#3ee6c4,#4ca6ff)"></i>通风 · 青绿</span>
+        <span class="swatch"><i style="background:linear-gradient(135deg,#3a3f4d,#22262f)"></i>关机 · 休眠</span>
+      </div>
+
+      <h3>两条独立的色彩轴</h3>
+      <ul>
+        <li><strong>主题（画布）</strong>：深空 Abyss（近黑蓝）/ 熔岩 Ember（暖炭棕）/ 宣纸 Paper（暖白）。只改变背景、文字、线条，不含功能语义。</li>
+        <li><strong>模式（语义色）</strong>：冷/热/风的强调色，与主题无关，跨主题保持同色相；宣纸主题下加深为"墨色"版本并将光晕减弱至 0.25，熔岩主题下制冷改为暖调青瓷蓝，保证可读性。</li>
+      </ul>
+
+      <h3>信息架构</h3>
+      <div class="diagram">┌─ 横向三视图（左右滑动切换）────────────┐
+│  首页  ←→  主控（默认）  ←→  房间列表  │
+└─────────────────────────────────────┘
+┌─ 覆盖层（上滑淡入，覆盖在当前页之上）──┐
+│  房间详情（从房间列表进入）            │
+│  全局设置（从各页齿轮进入）            │
+└─────────────────────────────────────┘</div>
+    </section>
+
+    <!-- ============ 二、页面与功能 ============ -->
+    <section>
+      <h2><span class="no">02</span>页面与功能详述</h2>
+
+      <h3>2.1 首页（向左滑：环境总览）</h3>
+      <p>回家第一眼看到的"全屋状态摘要"。</p>
+      <table>
+        <tr><th>区域</th><th>内容</th><th>说明</th></tr>
+        <tr><td>顶部</td><td>定位（上海 · 海上景庭）+ 设置齿轮</td><td>齿轮进入全局设置覆盖层</td></tr>
+        <tr><td>Hero 区</td><td>大号细体时钟、日期 + 星期、室外空气</td><td>时钟每秒刷新</td></tr>
+        <tr><td>底部</td><td>一键总控胶囊（通栏扁胶囊）</td><td>一键开启/关闭所有房间</td></tr>
+        <tr><td>环境网格</td><td>平均温度、平均湿度、PM2.5、CO₂、VOC</td><td>取自各房间平均值</td></tr>
+      </table>
+
+      <h3>2.2 主控（中间页：客厅空调控制）</h3>
+      <p>使用频率最高的核心控制页。</p>
+      <table>
+        <tr><th>区域</th><th>功能</th><th>交互</th></tr>
+        <tr><td>顶部</td><td>时间、房间名、运行状态、设置齿轮</td><td>—</td></tr>
+        <tr><td>中央</td><td>270° 环形温度旋钮（制冷/制热）</td><td>拖拽调温 16–30°C，41 枚刻度逐个点亮</td></tr>
+        <tr><td>中央</td><td>风量环（通风模式时替代）</td><td>5 段弧光，点按/拖拽切档（见 2.5）</td></tr>
+        <tr><td>中央</td><td>待机时钟（关机时）</td><td>旋钮消失，显示大时钟</td></tr>
+        <tr><td>下方</td><td>室内温度、湿度读数</td><td>发丝线状态行</td></tr>
+        <tr><td>底部</td><td>电源 Orb + 模式胶囊</td><td>制冷 / 制热 / 通风</td></tr>
+      </table>
+
+      <h3>2.3 房间列表（向右滑）</h3>
+      <ul>
+        <li>每行一个房间：名称、状态摘要（"室内 26° · 湿度 55%" 或 "已关闭"）、设定温度（开机时）、<strong>48×32 带边框电源开关</strong>（触摸友好）。</li>
+        <li>点开关按钮 → 仅切换该房间电源；点行其他区域 → 进入房间详情覆盖层。</li>
+        <li>标题下方显示 "N / M 运行中" 汇总。</li>
+      </ul>
+
+      <h3>2.4 房间详情（覆盖层）</h3>
+      <ul>
+        <li>布局与主控一致；左上角为返回按钮。</li>
+        <li><strong>模式胶囊只读</strong>：点按弹出 Toast"房间不支持模式调节"（模式只能由主控全局设定，保证全屋同模式）。</li>
+        <li>温度、风量、电源均可调节。</li>
+      </ul>
+
+      <h3>2.5 通风模式与风量控制</h3>
+      <table>
+        <tr><th>状态</th><th>表现</th><th>可做的操作</th></tr>
+        <tr><td>手动（默认）</td><td>弧光点亮到当前档位；中心扇叶 + "N 档"，转速随档位加快</td><td>点按/拖拽圆环切档</td></tr>
+        <tr><td>自动</td><td>中心显示 AUTO + "自动调速中"提示；5 段弧光追逐呼吸；扇叶匀速慢转；环不可点</td><td>点"手动"胶囊切回手动档</td></tr>
+      </table>
+
+      <h3>2.6 电源体系与校验规则</h3>
+      <ul>
+        <li><strong>总控电源</strong>（首页通栏胶囊、主控电源 Orb）：一键开启或关闭所有房间。</li>
+        <li><strong>房间电源</strong>（房间列表开关、房间详情 Orb）：单独开关某房间。</li>
+        <li><strong>校验</strong>：总控关闭时不允许单独开房间 → Toast "请先打开总控开关"，操作被拦截；关房间不受限。</li>
+      </ul>
+
+      <h3>2.7 全局设置（覆盖层）</h3>
+      <table>
+        <tr><th>设置项</th><th>说明</th></tr>
+        <tr><td>外观 Ambiance</td><td>深空 / 熔岩 / 宣纸三张主题卡，含色板预览</td></tr>
+        <tr><td>亮度 Brightness</td><td>白天（8:00–18:00，50–100%）与夜间（18:00–8:00，30–80%）独立滑块</td></tr>
+        <tr><td>跨时段预览</td><td>调节非当前时段滑块 → 以新亮度预览 3 秒并倒计时，随后自动恢复（不写入配置）</td></tr>
+      </table>
+    </section>
+
+    <!-- ============ 三、交互说明 ============ -->
+    <section>
+      <h2><span class="no">03</span>交互说明</h2>
+      <table>
+        <tr><th>操作</th><th>位置</th><th>结果</th></tr>
+        <tr><td>左右滑动</td><td>任意主视图空白处</td><td>首页 ←→ 主控 ←→ 房间列表；覆盖层打开时禁用</td></tr>
+        <tr><td>环形拖拽</td><td>温度环 / 风量环轨道</td><td>连续调节温度 / 风量</td></tr>
+        <tr><td>点按</td><td>按钮、胶囊、房间行</td><td>立即生效，均有按压回弹反馈</td></tr>
+        <tr><td>返回箭头</td><td>覆盖层左上角</td><td>覆盖层下滑淡出</td></tr>
+      </table>
+
+      <h3>反馈与动效约定</h3>
+      <ul>
+        <li>页面切换 0.55s 指数缓出，非激活页缩小压暗；底部指示点跟随。</li>
+        <li>覆盖层上滑 26px + 淡入（0.34s）；模式切换时极光 1.2s 平滑变色。</li>
+        <li>电源开机：Orb 外圈涟漪 + 呼吸光晕；旋钮/时钟交叉淡入。</li>
+        <li>Toast 底部 spring 弹出，2.2s 自动消失。</li>
+        <li>触摸目标：主要按钮 ≥ 32px 高，环形热区 44px 宽；不依赖 hover。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 四、用户使用场景 ============ -->
+    <section>
+      <h2><span class="no">04</span>用户使用场景</h2>
+      <div class="scenes">
+        <div class="scene">
+          <h4><span>S1</span>晨起一键开机</h4>
+          <p>面板待机显示大时钟。首页点"一键启动"→ 极光点亮为模式色，所有房间空调开启。</p>
+        </div>
+        <div class="scene">
+          <h4><span>S2</span>回家觉得热，快速降温</h4>
+          <p>主控页直接在 270° 环上逆时针拖到 22°，刻度随手点亮；余光看到冰蓝色极光即确认在制冷。</p>
+        </div>
+        <div class="scene">
+          <h4><span>S3</span>睡前只留主卧</h4>
+          <p>滑到房间列表，点掉书房、儿童房开关 → 这些房间变灰"已关闭"；主卧保持运行。</p>
+        </div>
+        <div class="scene">
+          <h4><span>S4</span>梅雨天开通风</h4>
+          <p>模式切到"通风"→ 拖到大档位；嫌吵点"自动"→ AUTO 自动调速；想固定风量时点"手动"胶囊切回。</p>
+        </div>
+        <div class="scene">
+          <h4><span>S5</span>老人看不清</h4>
+          <p>设置里把白天亮度拉满，或换成"宣纸"主题（暖白底深墨色）。晚上误调白天滑块？3 秒预览后自动恢复。</p>
+        </div>
+        <div class="scene">
+          <h4><span>S6</span>孩子乱按</h4>
+          <p>总控已关时，孩子点任何房间开机按钮只会弹出"请先打开总控开关"，空调不会被单独启动。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 五、状态与规则 ============ -->
+    <section>
+      <h2><span class="no">05</span>状态与规则汇总</h2>
+
+      <h3>5.1 电源状态机</h3>
+      <div class="diagram">总控 OFF ──一键启动──> 总控 ON（所有房间 ON）
+总控 ON  ──一键关闭──> 总控 OFF（所有房间 OFF）
+总控 OFF 时：房间单独开机 → 拦截 + Toast
+总控 ON 时：房间可自由单独开关</div>
+
+      <h3>5.2 显示状态优先级（主控/房间中央区）</h3>
+      <ol>
+        <li>关机 → 待机大时钟</li>
+        <li>开机 + 制冷/制热 → 温度环（16–30°C）</li>
+        <li>开机 + 通风 + 手动 → 风量环（1–5 档）</li>
+        <li>开机 + 通风 + 自动 → 风量环 AUTO 追逐态</li>
+      </ol>
+
+      <h3>5.3 数值规范</h3>
+      <table>
+        <tr><th>参数</th><th>范围</th><th>步进</th></tr>
+        <tr><td>设定温度</td><td>16–30°C</td><td>1°C</td></tr>
+        <tr><td>风量档</td><td>1–5 档</td><td>1 档</td></tr>
+        <tr><td>白天亮度</td><td>50–100%</td><td>1%</td></tr>
+        <tr><td>夜间亮度</td><td>30–80%</td><td>1%</td></tr>
+      </table>
+    </section>
+
+    <!-- ============ 六、视觉规范 ============ -->
+    <section>
+      <h2><span class="no">06</span>视觉与动效规范</h2>
+      <ul>
+        <li><strong>排版</strong>：字号梯度 12/14/16px（标签/辅助 12px、正文/按钮 14px、标题 16px，最小 12px）；大数字细体（200/300）；中文主字体 PingFang SC / Microsoft YaHei。</li>
+        <li><strong>墨色</strong>：主题基色 + 透明度层级（0.94 / 0.62 / 0.42–0.45）——深空偏冷蓝白、熔岩偏暖沙白、宣纸中性近黑；透明度做对比梯队，色相做主题性格。</li>
+        <li><strong>物理尺寸</strong>：面板 90×90mm、400×400 物理像素（1px = 0.225mm，约 113 PPI）；设计按 400 CSS px 与物理像素 1:1 对齐。最小字号 12px（≈2.7mm），梯度 12/14/16px；触摸目标 ≥28px（≈6.3mm）。</li>
+        <li><strong>材质</strong>：无实心卡片——信息靠发丝线分区；光晕上方必有压暗罩保证文字可读。</li>
+        <li><strong>动效曲线</strong>：入场/位移 <code>cubic-bezier(0.16,1,0.3,1)</code>，按压/选中 <code>cubic-bezier(0.34,1.56,0.64,1)</code>；只动画 transform/opacity。</li>
+        <li><strong>可读性红线</strong>：任何文字不得直接压在未压暗的极光之上；宣纸主题光晕不透明度 ≤ 0.22。</li>
+      </ul>
+      <div class="callout">触屏设备无 hover 状态：所有 hover 位移/发光效果已移除，仅保留 :active 按压回弹反馈。</div>
+    </section>
+
+    <!-- ============ 七、技术与运行 ============ -->
+    <section>
+      <h2><span class="no">07</span>技术与运行</h2>
+      <ul>
+        <li><strong>技术栈</strong>：React 18 + TypeScript + Vite 6，纯 CSS 变量主题（data-theme 切换），无 UI 框架依赖。</li>
+        <li><strong>数据</strong>：当前为前端 Mock（src/mock.ts），结构与原 ac-panel 后端 API 对齐，可直接对接。</li>
+        <li><strong>本地运行</strong>：<code>npm install</code> → <code>npm run dev</code></li>
+        <li><strong>生产部署</strong>：<code>npm run build</code> → <code>npm run preview</code>（当前：http://localhost:4174/）</li>
+        <li><strong>项目目录</strong>：workspace/ac-panel-aurora/（与旧版 workspace/ac-panel 完全独立）</li>
+      </ul>
+    </section>
+
+    <!-- ============ 八、后续规划 ============ -->
+    <section>
+      <h2><span class="no">08</span>后续规划（非本期范围）</h2>
+      <ol>
+        <li>对接后端 Express API（房间/设置/系统状态持久化）。</li>
+        <li>环境传感器实时数据（PM2.5/CO₂/VOC 目前为静态 Mock）。</li>
+        <li>定时任务与场景模式（睡眠曲线、离家模式）。</li>
+        <li>多设备名称/城市可配置化。</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>AURORA CLIMATE · CONCEPT 0.1</span>
+      <span>PRODUCT REQUIREMENTS DOCUMENT</span>
+    </footer>
+  </div>
+</body>
+</html>

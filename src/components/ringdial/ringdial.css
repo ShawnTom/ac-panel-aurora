@@ -1,0 +1,100 @@
+/* ============================================================
+   270° 环形温度旋钮
+   ============================================================ */
+
+.ring-dial {
+  position: relative;
+  /* 随舞台高度自适应（最大 300px），SVG 按 viewBox 等比缩放 */
+  height: 100%;
+  max-height: 236px;
+  aspect-ratio: 1;
+  width: auto;
+  max-width: 100%;
+  touch-action: none;
+}
+
+.ring-dial--disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.ring-dial__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* SVG 内装饰元素不消费事件，仅热区接收拖拽 */
+.ring-dial__svg path:not(.ring-dial__hotzone),
+.ring-dial__svg line,
+.ring-dial__svg circle,
+.ring-dial__svg g {
+  pointer-events: none;
+}
+
+.ring-dial__tick {
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  opacity: 0.5;
+  transition: stroke 0.25s ease, opacity 0.25s ease;
+}
+
+.ring-dial__tick--on {
+  stroke: var(--a1);
+  opacity: 0.95;
+}
+
+.ring-dial__progress {
+  fill: none;
+  stroke: url(#ring-grad);
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 12px var(--a1));
+}
+
+.ring-dial__knob-dot {
+  fill: var(--ink);
+  stroke: var(--a1);
+  stroke-width: 2.5;
+}
+
+.ring-dial__knob-halo {
+  fill: var(--a1);
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-halo 2.6s ease-in-out infinite;
+}
+
+@keyframes ring-halo {
+  0%, 100% { opacity: 0.32; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.5); }
+}
+
+.ring-dial__knob {
+  /* 光珠加大，提升触摸视觉落点 */
+}
+.ring-dial__hotzone {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 44;
+  stroke-linecap: round;
+  cursor: grab;
+  pointer-events: stroke;
+}
+
+.ring-dial__hotzone:active {
+  cursor: grabbing;
+}
+
+/* 中心内容：不消费指针事件，让外层滑页手势接管 */
+.ring-dial__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 6px;
+}

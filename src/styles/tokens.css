@@ -1,0 +1,151 @@
+/* ============================================================
+   Aurora Climate — Design Tokens
+   主题只定义"画布"（背景/墨色/发丝线/玻璃），
+   语义色（冷暖风）独立于主题，由 app 按当前模式注入 --a1/--a2。
+
+   可读性基准：ink-2/ink-3 必须在光晕上方仍清晰可辨，
+   由 --veil-opacity（边缘压暗）与 --scrim-opacity（中心压暗）保障。
+   ============================================================ */
+
+:root {
+  --panel-size: 400px;
+
+  /* 动效曲线 */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 模式语义色（默认 cool，由 app 内联覆盖） */
+  --a1: #3ec6ff;
+  --a2: #6a8cff;
+}
+
+/* —— 深空 Abyss：近黑海军蓝画布 + 冷白墨 —— */
+[data-theme='abyss'] {
+  --bg: #04060c;
+  --bg-raise: #0a0e18;
+  /* 墨色：冷蓝白基色 + 透明度层级（偏蓝是主题性格，透明度做对比梯队） */
+  --ink: rgba(208, 224, 252, 0.94);
+  --ink-2: rgba(208, 224, 252, 0.62);
+  --ink-3: rgba(208, 224, 252, 0.42);
+  --hair: rgba(148, 163, 205, 0.16);
+  --hair-strong: rgba(148, 163, 205, 0.34);
+  --glass: rgba(130, 152, 210, 0.07);
+  --glass-strong: rgba(130, 152, 210, 0.13);
+  --aurora-opacity: 0.55;
+  --veil-opacity: 0.72;
+  --scrim-opacity: 0.5;
+  --active-fill: rgba(130, 152, 210, 0.13);
+  --on-accent: #0a0f14;
+  --shadow: rgba(0, 0, 0, 0.6);
+}
+
+/* —— 熔岩 Ember：暖炭画布 + 米白墨 —— */
+[data-theme='ember'] {
+  --bg: #0d0906;
+  --bg-raise: #171009;
+  /* 墨色：暖沙白基色 + 透明度层级（偏暖是主题性格，透明度做对比梯队） */
+  --ink: rgba(252, 236, 214, 0.94);
+  --ink-2: rgba(252, 236, 214, 0.62);
+  --ink-3: rgba(252, 236, 214, 0.42);
+  --hair: rgba(214, 186, 142, 0.16);
+  --hair-strong: rgba(214, 186, 142, 0.34);
+  --glass: rgba(214, 186, 142, 0.07);
+  --glass-strong: rgba(214, 186, 142, 0.13);
+  --aurora-opacity: 0.5;
+  --veil-opacity: 0.72;
+  --scrim-opacity: 0.5;
+  --active-fill: rgba(214, 186, 142, 0.13);
+  --on-accent: #0a0f14;
+  --shadow: rgba(0, 0, 0, 0.65);
+}
+
+/* —— 宣纸 Paper：暖白画布 + 浓墨 —— */
+[data-theme='paper'] {
+  --bg: #f2efe7;
+  --bg-raise: #faf8f1;
+  /* 墨色：中性近黑基色 + 透明度层级（中性是主题性格，透明度做对比梯队） */
+  --ink: rgba(26, 26, 28, 0.92);
+  --ink-2: rgba(26, 26, 28, 0.62);
+  --ink-3: rgba(26, 26, 28, 0.45);
+  --hair: rgba(35, 30, 20, 0.18);
+  --hair-strong: rgba(35, 30, 20, 0.38);
+  --glass: rgba(35, 30, 20, 0.05);
+  --glass-strong: rgba(35, 30, 20, 0.1);
+  --aurora-opacity: 0.22;
+  --veil-opacity: 0.82;
+  --scrim-opacity: 0.55;
+  /* 激活态填充：净白，避免灰调"脏感" */
+  --active-fill: rgba(255, 255, 255, 0.72);
+  /* 亮色模式色上的文字：宣纸用白（深底色模式色），深色主题用近黑 */
+  --on-accent: #ffffff;
+  --shadow: rgba(35, 30, 20, 0.25);
+}
+
+/* ============================================================
+   模式语义色：由 .app[data-mode] 切换，可按主题覆盖
+   ============================================================ */
+
+.app,
+.app[data-mode='cool'] {
+  --a1: #3ec6ff;
+  --a2: #6a8cff;
+  --glow: rgba(62, 198, 255, 0.4);
+}
+
+.app[data-mode='heat'] {
+  --a1: #ff9a56;
+  --a2: #ff5f6d;
+  --glow: rgba(255, 154, 86, 0.4);
+}
+
+.app[data-mode='vent'] {
+  --a1: #3ee6c4;
+  --a2: #4ca6ff;
+  --glow: rgba(62, 230, 196, 0.38);
+}
+
+/* 熔岩主题：制冷改为暖调青瓷蓝，与暖金文字同温不"脏" */
+[data-theme='ember'] .app[data-mode='cool'] {
+  --a1: #7fb3c8;
+  --a2: #56889e;
+  --glow: rgba(127, 179, 200, 0.4);
+}
+
+/* 深空主题：制热降饱和、暖雾压暗——
+   亮橙高饱和暖雾铺在冷蓝画布上会反衬冷白文字发蓝，
+   改为偏大地色的琥珀/赭红，暖雾不透明度 0.55→0.42 */
+[data-theme='abyss'] .app[data-mode='heat'] {
+  --a1: #e18a5a;
+  --a2: #d4634f;
+  --glow: rgba(225, 138, 90, 0.3);
+  --aurora-opacity: 0.42;
+}
+
+/* 文字色温仅在"制热且开机"时转暖；
+   关机后面板回归深空冷蓝白，与制冷/通风的关机态一致 */
+[data-theme='abyss'] .app[data-mode='heat'][data-power='on'] {
+  --ink: rgba(236, 230, 226, 0.94);
+  --ink-2: rgba(236, 230, 226, 0.62);
+  --ink-3: rgba(236, 230, 226, 0.42);
+}
+
+/* 宣纸主题：模式色全部重调为"墨色"版本——
+   亮蓝/亮青是为深底设计的发光色，在白底上对比度不足、发光显脏；
+   同色相加深 + 光晕减弱，保证白底可读性 */
+[data-theme='paper'] .app[data-mode='cool'] {
+  --a1: #1a6fd4;
+  --a2: #2f4fbf;
+  --glow: rgba(26, 111, 212, 0.25);
+}
+
+[data-theme='paper'] .app[data-mode='vent'] {
+  --a1: #0d9488;
+  --a2: #0e7490;
+  --glow: rgba(13, 148, 136, 0.25);
+}
+
+[data-theme='paper'] .app[data-mode='heat'] {
+  --a1: #d9542a;
+  --a2: #c02626;
+  --glow: rgba(217, 84, 42, 0.25);
+}

@@ -1,0 +1,143 @@
+/* ============================================================
+   房间列表：编辑式发丝行（无卡片）
+   ============================================================ */
+
+.rooms-view {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+  z-index: 1;
+}
+
+.rooms-view__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+}
+
+.rooms-view__title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rooms-view__title h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.rooms-view__list {
+  list-style: none;
+  margin-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.rooms-view__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+  opacity: 0;
+  animation: rooms-row-in 0.45s var(--ease-out-expo) forwards;
+  transition: background 0.2s ease, padding 0.2s var(--ease-out-expo);
+}
+
+@keyframes rooms-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rooms-view__row:active {
+  background: var(--glass);
+}
+
+.rooms-view__row--off .rooms-view__name {
+  color: var(--ink-3);
+}
+
+.rooms-view__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rooms-view__name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* "已关闭"徽标：房间名右侧的小型描边标签 */
+.rooms-view__off-badge {
+  flex-shrink: 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.2;
+}
+
+.rooms-view__name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.rooms-view__sub {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--ink-2);
+}
+
+.rooms-view__temp {
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.rooms-view__temp small {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* 电源开关按钮：带边框胶囊，触摸目标 48×32 */
+.rooms-view__switch {
+  flex-shrink: 0;
+  width: 48px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  background: var(--glass);
+  transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease,
+    background 0.3s ease, transform 0.15s var(--ease-spring);
+}
+
+.rooms-view__switch--on {
+  color: var(--a1);
+  border-color: var(--a1);
+  box-shadow: 0 0 10px var(--glow, transparent);
+  background: var(--active-fill, var(--glass-strong));
+}
+
+.rooms-view__switch:active {
+  transform: scale(0.88);
+}

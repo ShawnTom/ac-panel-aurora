@@ -1,0 +1,99 @@
+/* ============================================================
+   通风模式风量环（与温度旋钮同几何）
+   ============================================================ */
+
+.fan-ring {
+  position: relative;
+  /* 随舞台高度自适应（最大 300px），SVG 按 viewBox 等比缩放 */
+  height: 100%;
+  max-height: 236px;
+  aspect-ratio: 1;
+  width: auto;
+  max-width: 100%;
+  touch-action: none;
+}
+
+.fan-ring--inactive {
+  opacity: 0.55;
+}
+
+.fan-ring--inactive .fan-ring__hotzone {
+  pointer-events: none;
+}
+
+.fan-ring__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fan-ring__svg path:not(.fan-ring__hotzone) {
+  pointer-events: none;
+}
+
+.fan-ring__segment {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+}
+
+.fan-ring__segment--lit {
+  stroke: url(#fan-grad);
+  filter: drop-shadow(0 0 8px var(--a1));
+}
+
+/* 档位依次点亮时的级联延迟 */
+.fan-ring__segment--2 { transition-delay: 40ms; }
+.fan-ring__segment--3 { transition-delay: 80ms; }
+.fan-ring__segment--4 { transition-delay: 120ms; }
+.fan-ring__segment--5 { transition-delay: 160ms; }
+
+/* 自动模式：段光追逐呼吸 */
+.fan-ring--auto .fan-ring__segment--lit {
+  animation: fan-chase 2.2s ease-in-out infinite;
+}
+.fan-ring--auto .fan-ring__segment--2 { animation-delay: 0.15s; }
+.fan-ring--auto .fan-ring__segment--3 { animation-delay: 0.3s; }
+.fan-ring--auto .fan-ring__segment--4 { animation-delay: 0.45s; }
+.fan-ring--auto .fan-ring__segment--5 { animation-delay: 0.6s; }
+
+@keyframes fan-chase {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.fan-ring__hotzone {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 44;
+  stroke-linecap: round;
+  cursor: grab;
+  pointer-events: stroke;
+}
+
+.fan-ring__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 4px;
+}
+
+/* 中心扇叶旋转：速度由 --fan-dur 控制 */
+.fan-rotor {
+  animation: fan-spin var(--fan-dur, 1.2s) linear infinite;
+}
+
+.fan-ring--inactive .fan-rotor,
+.fan-rotor--idle {
+  animation: none;
+}
+
+@keyframes fan-spin {
+  to { transform: rotate(360deg); }
+}

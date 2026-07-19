@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora Climate · 新手使用说明</title>
+<style>
+  :root {
+    --bg: #04060c;
+    --bg-raise: #0a0e18;
+    --ink: rgba(208, 224, 252, 0.94);
+    --ink-2: rgba(208, 224, 252, 0.62);
+    --ink-3: rgba(208, 224, 252, 0.42);
+    --hair: rgba(148, 163, 205, 0.16);
+    --hair-strong: rgba(148, 163, 205, 0.34);
+    --a1: #3ec6ff;
+    --a2: #6a8cff;
+    --heat: #ff9a56;
+    --vent: #3ee6c4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+  }
+  .glow-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .glow-bg i { position: absolute; border-radius: 50%; opacity: 0.25; }
+  .glow-bg i:nth-child(1) { width: 460px; height: 460px; top: -150px; right: -110px; background: var(--a1); filter: blur(140px); }
+  .glow-bg i:nth-child(2) { width: 400px; height: 400px; bottom: -120px; left: -110px; background: var(--a2); filter: blur(150px); }
+  .page { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 64px 44px 90px; }
+
+  .cover { text-align: center; margin-bottom: 56px; }
+  .cover .kicker { font-size: 11px; letter-spacing: 4px; color: var(--a1); text-transform: uppercase; }
+  .cover h1 { font-size: 44px; font-weight: 200; letter-spacing: 2px; margin-top: 16px; }
+  .cover h1 b { font-weight: 600; }
+  .cover p { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+
+  section { margin-bottom: 56px; }
+  h2 {
+    display: flex; align-items: baseline; gap: 12px;
+    font-size: 22px; font-weight: 300; letter-spacing: 2px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--hair-strong); margin-bottom: 24px;
+  }
+  h2 .no { font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--a1); }
+  h3 { font-size: 15px; font-weight: 600; letter-spacing: 1px; margin: 22px 0 8px; }
+  p { color: var(--ink-2); font-size: 13.5px; margin-bottom: 10px; }
+  ul, ol { padding-left: 18px; color: var(--ink-2); font-size: 13.5px; }
+  li { margin-bottom: 7px; }
+  li::marker { color: var(--a1); }
+  strong { color: var(--ink); font-weight: 600; }
+
+  /* —— 界面示意图框架 —— */
+  .mock-row { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin: 18px 0 8px; }
+  .mock {
+    width: 208px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0a0e18 0%, #04060c 100%);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mock::before {
+    content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%;
+    top: -40px; left: -30px; background: var(--a1); opacity: 0.22; filter: blur(46px);
+  }
+  .mock--heat::before { background: var(--heat); }
+  .mock--vent::before { background: var(--vent); }
+  .mock-body { position: relative; padding: 14px 14px 12px; display: flex; flex-direction: column; align-items: center; }
+  .mock-cap { text-align: center; font-size: 12px; letter-spacing: 1px; color: var(--ink-2); margin-top: 8px; }
+  .mock-cap b { display: block; color: var(--ink); font-size: 12.5px; letter-spacing: 1.5px; }
+  .m-mini { font-size: 8px; letter-spacing: 1.5px; color: var(--ink-3); text-transform: uppercase; }
+  .m-time { font-size: 34px; font-weight: 200; line-height: 1; }
+  .m-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+  .m-hair { width: 100%; border-top: 1px solid var(--hair); margin: 8px 0; }
+  .m-cell { display: flex; flex-direction: column; gap: 2px; }
+  .m-num { font-size: 17px; font-weight: 300; color: var(--ink); }
+  .m-num small { font-size: 7px; color: var(--ink-3); }
+  .m-pill {
+    width: 100%; height: 20px; border-radius: 999px; border: 1px solid var(--a1);
+    color: var(--a1); font-size: 9px; letter-spacing: 2px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    box-shadow: 0 0 8px rgba(62, 198, 255, 0.3);
+  }
+  .m-listrow { display: flex; align-items: center; width: 100%; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--hair); }
+  .m-listrow:last-child { border-bottom: 0; }
+  .m-name { font-size: 9.5px; font-weight: 600; color: var(--ink); flex: 1; text-align: left; }
+  .m-sub { font-size: 7px; color: var(--ink-3); display: block; text-align: left; }
+  .m-temp { font-size: 13px; font-weight: 300; color: var(--ink); }
+  .m-switch { width: 20px; height: 13px; border-radius: 999px; border: 1px solid var(--a1); }
+  .m-switch--off { border-color: var(--ink-3); }
+  .m-chip-row { display: flex; gap: 3px; width: 100%; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; }
+  .m-chip { flex: 1; height: 16px; border-radius: 999px; font-size: 7.5px; color: var(--ink-3); display: flex; align-items: center; justify-content: center; }
+  .m-chip--on { color: var(--a1); box-shadow: inset 0 0 0 1px var(--a1); }
+  .m-orb { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--a1); display: flex; align-items: center; justify-content: center; color: var(--a1); flex-shrink: 0; }
+  .m-card { flex: 1; border: 1px solid var(--hair); border-radius: 8px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .m-card--on { border-color: var(--a1); }
+  .m-swatch { width: 16px; height: 16px; border-radius: 50%; }
+  .m-slider { width: 100%; height: 2px; background: var(--hair-strong); border-radius: 2px; position: relative; margin: 6px 0; }
+  .m-slider i { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid var(--a1); transform: translate(-50%, -50%); }
+
+  /* —— 手势卡 —— */
+  .gestures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  .gesture { border: 1px solid var(--hair); border-radius: 14px; padding: 16px 18px; background: rgba(130, 152, 210, 0.05); }
+  .gesture .ico { font-size: 22px; line-height: 1; margin-bottom: 8px; display: block; }
+  .gesture h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+  .gesture p { font-size: 12.5px; margin: 0; }
+
+  .faq-item { border-top: 1px solid var(--hair); padding: 14px 0; }
+  .faq-item:last-child { border-bottom: 1px solid var(--hair); }
+  .faq-q { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .faq-a { font-size: 13px; color: var(--ink-2); }
+
+  .tip {
+    border-left: 2px solid var(--a1); background: rgba(62, 198, 255, 0.06);
+    border-radius: 0 10px 10px 0; padding: 12px 16px; font-size: 13px; color: var(--ink-2); margin: 14px 0;
+  }
+  code {
+    font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12.5px;
+    background: rgba(130, 152, 210, 0.13); padding: 1px 6px; border-radius: 4px;
+    color: var(--ink); border: 1px solid var(--hair);
+  }
+
+  /* —— 真实运行效果图（400×400，按 1.4× 缩放展示） —— */
+  .real-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px; margin: 18px 0 8px;
+  }
+  .real-grid--2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .real {
+    border: 1px solid var(--hair-strong); border-radius: 22px; overflow: hidden;
+    background: #000; aspect-ratio: 1 / 1; position: relative;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  .real img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .real .tag {
+    position: absolute; left: 14px; top: 14px;
+    font-size: 10.5px; letter-spacing: 2px; padding: 4px 10px;
+    border-radius: 999px; border: 1px solid var(--hair-strong);
+    background: rgba(8, 12, 22, 0.55); backdrop-filter: blur(8px); color: var(--ink-2);
+  }
+  .real-cap { text-align: center; font-size: 12.5px; letter-spacing: 1.5px; color: var(--ink-2); margin-top: 10px; }
+  .real-cap b { display: block; color: var(--ink); font-size: 13px; }
+
+  /* —— 模式切换示意：胶囊横排 —— */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 14px 0 6px;
+  }
+  .mode-card {
+    border: 1px solid var(--hair); border-radius: 14px; padding: 14px 10px; text-align: center;
+    background: rgba(130, 152, 210, 0.04);
+  }
+  .mode-card .ic { font-size: 22px; }
+  .mode-card .nm { font-size: 13px; font-weight: 600; margin-top: 6px; color: var(--ink); }
+  .mode-card .de { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; letter-spacing: 1px; }
+  .mode-card--cool { border-color: #3ec6ff; box-shadow: inset 0 0 0 1px #3ec6ff44; }
+  .mode-card--heat { border-color: #ff9a56; box-shadow: inset 0 0 0 1px #ff9a5644; }
+  .mode-card--vent { border-color: #3ee6c4; box-shadow: inset 0 0 0 1px #3ee6c444; }
+
+  /* —— 主题切换：左侧色块 + 右侧描述 —— */
+  .theme-row {
+    display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center;
+    border: 1px solid var(--hair); border-radius: 14px; padding: 16px 18px; margin: 12px 0;
+  }
+  .theme-swatch {
+    aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--hair-strong); position: relative;
+  }
+  .theme-swatch canvas { width: 100%; height: 100%; display: block; }
+  .theme-info h4 { font-size: 14px; margin-bottom: 4px; }
+  .theme-info p { margin: 0; font-size: 12.5px; }
+
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: 2px; color: var(--ink-3); }
+
+  @media print {
+    body { background: #fff; color: #1a1a1a; }
+    .glow-bg { display: none; }
+    .page { padding: 20px 0; max-width: 100%; }
+    h1, h2, h3, .faq-q, strong { color: #1a1a1a !important; }
+    p, li, .faq-a, .gesture p { color: #333 !important; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+  <div class="glow-bg" aria-hidden="true"><i></i><i></i></div>
+  <div class="page">
+
+    <div class="cover">
+      <div class="kicker">User Guide</div>
+      <h1>Aurora <b>Climate</b> 新手使用说明</h1>
+      <p>一块装在墙上的智能空调面板。看完这一页，你就会用它的全部功能。</p>
+    </div>
+
+    <!-- ============ 〇、本地部署 ============ -->
+    <section>
+      <h2><span class="no">00</span>本地部署（5 分钟上手）</h2>
+      <p>本项目是纯前端（React 18 + Vite 6），本地一键启动：</p>
+      <ul>
+        <li><strong>安装依赖</strong>：<code>npm install</code>（首次或拉新依赖时执行；本仓库的 <code>node_modules/</code> 已附，首次可直接跳过）</li>
+        <li><strong>开发模式</strong>：<code>npm run dev</code>，控制台打印 <code>http://localhost:5173/</code>（5173 被占用会自动顺延到 5174 等）</li>
+        <li><strong>生产构建</strong>：<code>npm run build</code> 输出到 <code>dist/</code></li>
+        <li><strong>本地预览生产构建</strong>：<code>npm run preview</code></li>
+      </ul>
+      <div class="tip">
+        项目支持深链接直接启动指定状态，便于演示 / 截图 / QA：
+        <br><br>
+        <code>http://localhost:5174/?view=control&amp;mode=heat&amp;theme=ember&amp;power=on</code>
+        <br><br>
+        可用参数：<code>view</code>(home/control/rooms) · <code>mode</code>(cool/heat/vent) · <code>theme</code>(abyss/ember/paper) · <code>fan</code>(auto/manual) · <code>power</code>(on/off) · <code>overlay</code>(room/settings)
+      </div>
+      <p style="margin-top:18px"><strong>本文档配图来源</strong>：<code>screenshots/cover-*.png</code> 全部用 Edge headless 在 <code>localhost:5174</code> 实时渲染 400×400 截取，是页面真容而非设计稿。</p>
+    </section>
+
+    <!-- ============ 一、认识面板 ============ -->
+    <section>
+      <h2><span class="no">01</span>认识你的面板</h2>
+      <p>这是一块 90×90mm 的触控屏。最特别的一点：<strong>整个背景是一片会呼吸的极光</strong>，颜色就是空调的状态——</p>
+      <ul>
+        <li><strong style="color:#3ec6ff">冰蓝</strong> = 正在制冷</li>
+        <li><strong style="color:#ff9a56">琥珀</strong> = 正在制热</li>
+        <li><strong style="color:#3ee6c4">青绿</strong> = 正在通风</li>
+        <li><strong>灰暗</strong> = 已关机（休眠）</li>
+      </ul>
+      <div class="tip">余光扫一眼面板颜色，就知道空调在干什么，不用凑近看字。</div>
+
+      <h3>面板一共 3 个主页面，左右滑动切换</h3>
+      <div class="mock-row">
+        <div>
+          <div class="mock">
+            <div class="mock-body">
+              <div class="m-row"><span class="m-mini">上海·海上景庭</span><span class="m-mini">⚙</span></div>
+              <div class="m-time" style="margin-top:8px">09:41</div>
+              <div class="m-mini" style="align-self:flex-start">7月17日 周四 · 室外 优</div>
+              <div class="m-hair"></div>
+              <div class="m-row">
+                <div class="m-cell"><span class="m-mini">平均温度</span><span class="m-num">25.8<small>°C</small></span></div>
+                <div class="m-cell"><span class="m-mini">平均湿度</span><span class="m-num">53<small>%</small></span></div>
+              </div>
+              <div class="m-hair"></div>
+              <div class="m-pill">⏻ 一键关闭</div>
+            </div>
+          </div>
+          <div class="mock-cap"><b>首页</b>全屋环境 + 一键总控</div>
+        </div>
+        <div>
+          <div class="mock">
+            <div class="mock-body">
+              <div class="m-row"><span class="m-mini">客厅</span><span class="m-mini">⚙</span></div>
+              <svg viewBox="0 0 120 120" width="118" height="118" style="margin:2px 0">
+                <g fill="none">
+                  <path d="M 32.2 87.8 A 52 52 0 1 1 87.8 87.8" stroke="rgba(148,163,205,0.2)" stroke-width="1.5"/>
+                  <path d="M 32.2 87.8 A 52 52 0 1 1 60 8" stroke="url(#mg1)" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="60" cy="8" r="4" fill="#fff" stroke="#3ec6ff" stroke-width="1.5"/>
+                  <defs><linearGradient id="mg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ec6ff"/><stop offset="1" stop-color="#6a8cff"/></linearGradient></defs>
+                </g>
+                <text x="60" y="66" text-anchor="middle" fill="rgba(208,224,252,0.94)" font-size="26" font-weight="300">24<tspan font-size="9" fill="rgba(208,224,252,0.62)">°C</tspan></text>
+                <text x="60" y="80" text-anchor="middle" fill="#3ec6ff" font-size="7" letter-spacing="2">制冷</text>
+              </svg>
+              <div class="m-row" style="gap:6px">
+                <span class="m-orb">⏻</span>
+                <div class="m-chip-row"><span class="m-chip m-chip--on">制冷</span><span class="m-chip">制热</span><span class="m-chip">通风</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-cap"><b>主控</b>温度/模式/风量控制</div>
+        </div>
+        <div>
+          <div class="mock">
+            <div class="mock-body">
+              <div class="m-row"><span class="m-mini">‹</span><span class="m-mini">房间 3/4 运行中</span><span class="m-mini">⚙</span></div>
+              <div class="m-hair"></div>
+              <div style="width:100%">
+                <div class="m-listrow"><span class="m-name">主卧<span class="m-sub">室内 26° · 湿度 55%</span></span><span class="m-temp">25°</span><span class="m-switch"></span></div>
+                <div class="m-listrow"><span class="m-name">书房<span class="m-sub">室内 27° · 湿度 50%</span></span><span class="m-temp"></span><span class="m-switch m-switch--off"></span></div>
+                <div class="m-listrow"><span class="m-name">儿童房<span class="m-sub">室内 26.5° · 湿度 58%</span></span><span class="m-temp">26°</span><span class="m-switch"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-cap"><b>房间列表</b>每个房间的开关</div>
+        </div>
+      </div>
+      <p>此外还有两个"覆盖页"：点某个房间进入<strong>房间详情</strong>，点右上角 ⚙ 进入<strong>设置</strong>。它们从底部滑上来，点左上角 ‹ 返回。</p>
+    </section>
+
+    <!-- ============ 二、基本操作 ============ -->
+    <section>
+      <h2><span class="no">02</span>四个基本操作</h2>
+      <div class="gestures">
+        <div class="gesture">
+          <span class="ico">👆</span>
+          <h4>左右滑动 — 翻页</h4>
+          <p>在页面空白处左右滑：首页 ←→ 主控 ←→ 房间列表。底部三个小点显示当前位置。</p>
+        </div>
+        <div class="gesture">
+          <span class="ico">🌀</span>
+          <h4>沿圆环拖拽 — 调温度/风量</h4>
+          <p>手指按住圆环上的彩色圆弧（或刻度区）沿环拖动：制冷/制热时调温度（16–30°C），通风时调风量（1–5 档）。</p>
+        </div>
+        <div class="gesture">
+          <span class="ico">👇</span>
+          <h4>点按 — 开关与切换</h4>
+          <p>所有圆形/胶囊按钮点一下即生效：电源、模式、自动/手动、房间开关。</p>
+        </div>
+        <div class="gesture">
+          <span class="ico">‹</span>
+          <h4>左上角 — 返回</h4>
+          <p>在房间详情或设置页，点左上角圆形箭头按钮返回上一页。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 三、各页面用法 ============ -->
+    <section>
+      <h2><span class="no">03</span>各页面详细用法</h2>
+
+      <h3>首页：一键开关全屋</h3>
+      <ul>
+        <li>底部大胶囊 <strong>"一键启动 / 一键关闭"</strong>：控制<strong>所有房间</strong>的空调电源。</li>
+        <li>上方大字是当前时间；下面两格是全屋平均温度、湿度；最下面是 PM2.5 / CO₂ / VOC 空气质量。</li>
+      </ul>
+
+      <h3>主控（客厅）：温度、模式、风量</h3>
+      <ul>
+        <li><strong>调温度</strong>：沿圆环拖拽，刻度随手点亮，范围 16–30°C。</li>
+        <li><strong>换模式</strong>：底部胶囊选 制冷 / 制热 / 通风；背景极光会跟着变色。</li>
+        <li><strong>通风调风量</strong>：切到通风后圆环变成 5 段弧光，拖环选 1–5 档；环下方小胶囊切换<strong>自动/手动</strong>——自动时显示 AUTO、弧光呼吸流动，风量由机器自调。</li>
+        <li><strong>关机后</strong>圆环消失，变成大时钟；点电源 ⏻ 重新开机。</li>
+      </ul>
+
+      <h3>房间列表：单独管理每个房间</h3>
+      <ul>
+        <li>每行右侧的<strong>胶囊开关</strong>只控制这一个房间，不影响其他房间。</li>
+        <li>点这一行 → 进入该房间详情，可以调这个房间的温度和风量。</li>
+        <li>"已关闭"小标签在房间名旁边；关着的房间也能看到室内温湿度。</li>
+      </ul>
+      <div class="tip">注意：总控关闭时，单独开某个房间会被拦下，并提示"请先打开总控开关"——这是为了防止误操作。</div>
+
+      <h3>房间详情：和主控一样用，只有一点不同</h3>
+      <ul>
+        <li>温度、风量、电源都能调。</li>
+        <li><strong>模式不能改</strong>（灰色显示）——全屋模式统一由主控设定，点它会提示"房间不支持模式调节"。</li>
+      </ul>
+
+      <h3>设置：主题与亮度</h3>
+      <div class="mock-row">
+        <div>
+          <div class="mock">
+            <div class="mock-body">
+              <div class="m-row"><span class="m-mini">‹</span><span class="m-mini">设置</span></div>
+              <div class="m-hair"></div>
+              <div class="m-mini" style="align-self:flex-start">外观 · AMBIANCE</div>
+              <div class="m-row" style="margin-top:6px">
+                <div class="m-card m-card--on"><span class="m-swatch" style="background:linear-gradient(135deg,#04060c,#3ec6ff)"></span><span class="m-mini">深空</span></div>
+                <div class="m-card"><span class="m-swatch" style="background:linear-gradient(135deg,#0d0906,#ff9a56)"></span><span class="m-mini">熔岩</span></div>
+                <div class="m-card"><span class="m-swatch" style="background:linear-gradient(135deg,#f2efe7,#c9bfa8)"></span><span class="m-mini">宣纸</span></div>
+              </div>
+              <div class="m-hair"></div>
+              <div class="m-mini" style="align-self:flex-start">亮度 · BRIGHTNESS</div>
+              <div style="width:100%; margin-top:4px">
+                <div class="m-row"><span class="m-mini">白天 ●</span><span class="m-mini">90%</span></div>
+                <div class="m-slider"><i style="left:80%"></i></div>
+                <div class="m-row"><span class="m-mini">夜间</span><span class="m-mini">50%</span></div>
+                <div class="m-slider"><i style="left:40%"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-cap"><b>设置</b>主题 + 分时段亮度</div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>三种外观</strong>：深空（深色科技）、熔岩（深色暖调）、宣纸（浅色，白天强光下更清晰）。</li>
+        <li><strong>亮度分白天/夜间两档</strong>，面板按时间自动切换（白天 8:00–18:00）。标签旁的 ● 表示当前生效档。</li>
+        <li>调"非当前"那一档时：面板会先按新亮度<strong>试看 3 秒</strong>（屏幕上有倒计时提示），然后自动恢复——觉得好，请在对应时段再调。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 四、模式切换 ============ -->
+    <section>
+      <h2><span class="no">04</span>模式切换</h2>
+      <p>面板的运行模式只有一种（制冷 / 制热 / 通风），由 <strong>主控页</strong> 底部胶囊决定；所有房间跟随。模式决定了：极光背景颜色 + 圆环上能调什么（温度 / 风量）。</p>
+
+      <div class="mode-switch">
+        <div class="mode-card mode-card--cool"><div class="ic">❄️</div><div class="nm">制冷 COOL</div><div class="de">冰蓝极光 · 16–30°C</div></div>
+        <div class="mode-card mode-card--heat"><div class="ic">🔥</div><div class="nm">制热 HEAT</div><div class="de">琥珀极光 · 16–30°C</div></div>
+        <div class="mode-card mode-card--vent"><div class="ic">💨</div><div class="nm">通风 VENT</div><div class="de">青绿极光 · 1–5 档</div></div>
+      </div>
+
+      <div class="real-grid">
+        <div>
+          <div class="real"><span class="tag">COOL · 24°C</span><img src="screenshots/cover-control-cool.png" alt="深空主题 / 制冷模式" /></div>
+          <div class="real-cap"><b>制冷</b>沿圆环拖拽调设定温度</div>
+        </div>
+        <div>
+          <div class="real"><span class="tag">HEAT · 24°C</span><img src="screenshots/cover-control-heat.png" alt="深空主题 / 制热模式" /></div>
+          <div class="real-cap"><b>制热</b>极光变琥珀，环色随之变色</div>
+        </div>
+        <div>
+          <div class="real"><span class="tag">VENT · 3 档</span><img src="screenshots/cover-control-vent.png" alt="深空主题 / 通风-手动" /></div>
+          <div class="real-cap"><b>通风 · 手动</b>环上 5 段弧光随档点亮</div>
+        </div>
+        <div>
+          <div class="real"><span class="tag">VENT · AUTO</span><img src="screenshots/cover-control-vent-auto.png" alt="深空主题 / 通风-自动" /></div>
+          <div class="real-cap"><b>通风 · 自动</b>环不可拖，风量由空调自调</div>
+        </div>
+      </div>
+
+      <h3>如何切换</h3>
+      <ul>
+        <li>左右滑到「主控」页（默认所在）。</li>
+        <li>点底部胶囊 [❄️ 制冷] / [🔥 制热] / [💨 通风]，整屏极光即时换色。</li>
+        <li>房间页不显示切换入口（避免某房间制冷、某房间制热的混乱），模式统一在主控改。</li>
+      </ul>
+      <div class="tip">通风时调温度的圆环会变成 5 段弧光，调的是风量档位；这是设计刻意区分两种模式。</div>
+    </section>
+
+    <!-- ============ 五、主题切换 ============ -->
+    <section>
+      <h2><span class="no">05</span>主题切换</h2>
+      <p>面板提供 <strong>3 种外观主题</strong>，可在「设置」页一键切换，全屏过渡。主题只决定"画布 / 文字墨色 / 玻璃"，模式色（冰蓝 / 琥珀 / 青绿）独立于主题，由当前"模式"决定——所以同一种主题下，制热画面依然偏暖，制冷画面依然偏冷。</p>
+
+      <div class="theme-row">
+        <div class="theme-swatch"><img src="screenshots/cover-home.png" alt="深空主题" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+        <div class="theme-info">
+          <h4>深空 Abyss <span style="color:var(--ink-3);font-weight:400">（默认）</span></h4>
+          <p>近黑海军蓝画布 + 冷白墨。日常 / 夜间首选，<strong>科技感</strong>最强。制热时自动降饱和成偏大地色的琥珀。</p>
+        </div>
+      </div>
+
+      <div class="theme-row">
+        <div class="theme-swatch"><img src="screenshots/cover-theme-ember-heat.png" alt="熔岩主题" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+        <div class="theme-info">
+          <h4>熔岩 Ember</h4>
+          <p>暖炭画布 + 米白墨。<strong>暖色家居</strong>/复古氛围里最融合。制冷时改为青瓷蓝，与暖金文字同温不"脏"。</p>
+        </div>
+      </div>
+
+      <div class="theme-row">
+        <div class="theme-swatch"><img src="screenshots/cover-theme-paper-cool.png" alt="宣纸主题" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+        <div class="theme-info">
+          <h4>宣纸 Paper</h4>
+          <p>暖白画布 + 浓墨。<strong>白天强光 / 白墙家居</strong>最清晰。所有模式色都被"墨化"以保证白底可读。</p>
+        </div>
+      </div>
+
+      <h3>如何切换</h3>
+      <ul>
+        <li>右上角 ⚙ →「外观 · AMBIANCE」。</li>
+        <li>在 深空 / 熔岩 / 宣纸 卡片上点一下，全屏过渡立即生效，主题被持久化。</li>
+      </ul>
+
+      <div class="real-grid real-grid--2">
+        <div>
+          <div class="real"><span class="tag">深空 · HEAT</span><img src="screenshots/cover-theme-ember-heat.png" alt="深空/熔岩主题 制热对比" /></div>
+          <div class="real-cap"><b>制热模式</b>深空 vs 熔岩（同一模式不同主题）</div>
+        </div>
+        <div>
+          <div class="real"><span class="tag">宣纸 · COOL</span><img src="screenshots/cover-theme-paper-cool.png" alt="宣纸主题 制冷" /></div>
+          <div class="real-cap"><b>宣纸主题</b>白底专属"墨色版"模式色</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 六、关机态 ============ -->
+    <section>
+      <h2><span class="no">06</span>关机态</h2>
+      <div class="real-grid" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));max-width:260px;margin-left:auto;margin-right:auto;">
+        <div>
+          <div class="real"><span class="tag">POWER OFF</span><img src="screenshots/cover-off.png" alt="关机态" /></div>
+          <div class="real-cap"><b>关机</b>圆环变时钟，极光淡出</div>
+        </div>
+      </div>
+      <ul>
+        <li>点控制页左下 ⏻ 或首页底部"一键关闭"：所有房间关闭。</li>
+        <li>控制页圆环消失，变大时钟 + "轻触电源开启空调"提示，可作墙面钟使用。</li>
+        <li>亮度跟随时段切换，夜间自动降低，不刺眼。</li>
+      </ul>
+    </section>
+
+    <!-- ============ 七、常见问题 ============ -->
+    <section>
+      <h2><span class="no">07</span>常见问题</h2>
+      <div class="faq-item">
+        <div class="faq-q">点房间开机没反应，还弹出"请先打开总控开关"？</div>
+        <div class="faq-a">总控电源关着。先到首页点底部"一键启动"，再单独开房间。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">通风时圆环不能调温度了？</div>
+        <div class="faq-a">正常。通风模式不控温，圆环用来调风量；切回制冷/制热即可调温。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">自动风量时为什么不能拖圆环？</div>
+        <div class="faq-a">自动档由空调自己调速，圆环只做展示。想手动设定，点环下方"手动"即可。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">为什么房间里改不了制冷/制热？</div>
+        <div class="faq-a">模式是全屋统一的，只能在"主控"页切换；房间页显示为灰色是刻意设计。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">屏幕太亮/太暗？</div>
+        <div class="faq-a">右上角 ⚙ → 设置 → 亮度。白天和夜间是分开的两档，注意看标签旁的 ● 标记。</div>
+      </div>
+    </section>
+
+    <footer>
+      <span>AURORA CLIMATE</span>
+      <span>源知电器</span>
+    </footer>
+  </div>
+</body>
+</html>

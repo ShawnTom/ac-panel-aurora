@@ -1,0 +1,176 @@
+/* ============================================================
+   首页：编辑排版式（editorial）层级
+   大时钟 hero → 发丝环境网格 → 中央电源 orb
+   ============================================================ */
+
+.home-view {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 24px;
+  z-index: 1;
+}
+
+.home-view__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 36px;
+}
+
+.home-view__location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--ink-2);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition: color 0.2s ease, transform 0.15s var(--ease-spring), background 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.88);
+  color: var(--ink);
+}
+
+/* —— Hero：时钟 + 日期 —— */
+.home-view__hero {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.home-view__hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-view__time {
+  font-size: 60px;
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+
+.home-view__date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--ink-2);
+}
+
+.home-view__outdoor {
+  padding-left: 12px;
+  border-left: 1px solid var(--hair-strong);
+  color: var(--ink-3);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+/* —— 环境网格：无卡片，发丝线分区 —— */
+.home-view__env {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  row-gap: 12px;
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+}
+
+.home-view__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 温度/湿度两大格各占半行 */
+.home-view__cell--big {
+  grid-column: span 3;
+  padding-bottom: 4px;
+}
+
+/* PM2.5/CO2/VOC 三小格各占 1/3 行 */
+.home-view__cell:not(.home-view__cell--big) {
+  grid-column: span 2;
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+}
+
+.home-view__cell .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.home-view__value {
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.home-view__value small,
+.home-view__mini small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-left: 4px;
+  letter-spacing: 1px;
+}
+
+.home-view__mini {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* —— 一键总控：底部通栏扁胶囊，与房间圆形电源 Orb 区分层级 —— */
+.home-view__footer {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.master-power {
+  width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  background: var(--glass);
+  transition: color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease,
+    background 0.35s ease, transform 0.15s var(--ease-spring);
+}
+
+.master-power--on {
+  color: var(--a1);
+  border-color: var(--a1);
+  background: var(--active-fill, var(--glass));
+  box-shadow: 0 0 16px var(--glow, transparent);
+}
+
+.master-power:active {
+  transform: scale(0.97);
+}
